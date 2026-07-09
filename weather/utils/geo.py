@@ -4,7 +4,7 @@ import logging
 from functools import lru_cache
 import os
 from pathlib import Path
-from ipware import get_client_ip  # type: ignore
+from ipware import get_client_ip
 from django.contrib.gis.geoip2 import GeoIP2
 from django_weather_app import settings
 

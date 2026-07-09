@@ -9,6 +9,11 @@
 # Git
 .git
 .gitignore
+.github
+.githooks
+
+# Deploy scripts
+deploy-azure*.sh
 
 # Python
 __pycache__
@@ -35,6 +40,7 @@ venv/
 local_settings.py
 db.sqlite3
 /db.sqlite3
+staticfiles/
 
 # GeoIP databases
 *.mmdb
