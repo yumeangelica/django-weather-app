@@ -60,11 +60,12 @@
   --color-background: rgb(255, 250, 253);
   --color-text: rgb(33, 33, 33);
   --color-heading: var(--color-primary);
-  --color-accent: rgb(165, 79, 144);
+  /* Darker than the portfolio's accent for WCAG AA on the tinted header/card
+     backgrounds (4.83:1 on nav-bg, 6.50:1 on card-bg); value = portfolio's
+     --color-card-heading, same plum family. */
+  --color-accent: rgb(145, 52, 108);
   --color-nav-bg: var(--color-primary-light);
   --color-card-bg: rgb(254, 239, 249);
-  --color-button: rgb(148, 75, 118);
-  --color-button-hover: rgb(130, 62, 100);
 
   /* Extended palette */
   --color-text-light: rgb(85, 85, 85);
