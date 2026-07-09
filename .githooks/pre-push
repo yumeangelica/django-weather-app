@@ -1,0 +1,13 @@
+#!/bin/sh
+# Pre-push hook: run tests and type checks before allowing a push.
+# Enable with: git config core.hooksPath .githooks
+
+set -e
+
+echo "pre-push: running Django tests..."
+uv run manage.py test
+
+echo "pre-push: running ty type check..."
+uv run ty check
+
+echo "pre-push: all checks passed."

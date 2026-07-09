@@ -69,9 +69,9 @@ Optional weather settings:
 
 2. **Native Django:**
    ```bash
-   pip install -r requirements.txt
-   python manage.py collectstatic
-   python manage.py runserver
+   uv sync
+   uv run manage.py collectstatic
+   uv run manage.py runserver
    ```
    Access at: http://localhost:8000
 
@@ -139,7 +139,7 @@ Internet → Azure Load Balancer → Nginx → Django (Gunicorn)
 - `docker-compose.yml`: Local development and testing
 - `nginx/nginx.conf`: Production-ready Nginx configuration
 - `.dockerignore`: Optimized Docker context
-- `requirements.txt`: Python dependencies including production packages
+- `pyproject.toml` / `uv.lock`: Python dependencies (managed with uv), including production packages
 
 ## Security Features
 

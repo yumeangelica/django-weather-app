@@ -1,14 +1,15 @@
 services:
   web:
     build: .
-    ports:
-      - '8000:8000'
+    expose:
+      - '8000'
     environment:
       - DEBUG=False
     env_file:
       - .env
     volumes:
       - static_volume:/app/staticfiles
+    restart: unless-stopped
     healthcheck:
       test: ['CMD', 'python', '-c', "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/', timeout=5).read()"]
       interval: 30s

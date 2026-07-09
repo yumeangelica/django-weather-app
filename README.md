@@ -58,7 +58,15 @@ A Django-based web application that provides real-time weather data and a 3-day 
    ```bash
    git clone https://github.com/yumeangelica/django-weather-app.git
    cd django-weather-app
-   python3 -m pip install -r requirements.txt
+   uv sync
+   ```
+
+   This creates a `.venv` and installs the locked dependencies. Requires [uv](https://docs.astral.sh/uv/) and Python 3.12+ (uv can install Python for you).
+
+   Enable the pre-push hook (runs tests and type checks before every push):
+
+   ```bash
+   git config core.hooksPath .githooks
    ```
 
 2. Configure environment:
@@ -81,9 +89,9 @@ A Django-based web application that provides real-time weather data and a 3-day 
 4. Run migrations and start the development server:
 
    ```bash
-   python3 manage.py migrate
-   python3 manage.py collectstatic
-   python3 manage.py runserver
+   uv run manage.py migrate
+   uv run manage.py collectstatic
+   uv run manage.py runserver
    ```
 
 5. Access the app: http://localhost:8000

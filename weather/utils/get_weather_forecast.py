@@ -1,10 +1,16 @@
 import logging
 from datetime import datetime, timedelta, timezone
+from typing import TypedDict
 from django.core.cache import cache
 from weather.utils.openweather import OPENWEATHERMAP_BASE_URL, fetch_openweathermap_json, geocode_city
 from weather.utils.uv import estimate_uv_index
 
 logger = logging.getLogger(__name__)
+
+
+class DayForecasts(TypedDict):
+    formatted_date: str
+    forecasts: list[dict]
 
 
 def get_weather_forecast(openweathermap_api_key: str, city: str):
@@ -41,7 +47,7 @@ def get_weather_forecast(openweathermap_api_key: str, city: str):
 
         timezone_offset = response.get('city', {}).get('timezone', 0)
         local_tz = timezone(timedelta(seconds=timezone_offset))
-        forecasts_by_day = {}
+        forecasts_by_day: dict[str, DayForecasts] = {}
 
         for item in response['list']:
             dt_utc = datetime.fromtimestamp(item['dt'], timezone.utc)
