@@ -1,102 +1,85 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Weather App — Your Modern Weather Companion</title>
-  <meta name="description" content="Get accurate weather forecasts and current conditions for any city worldwide">
-  {% load static %}
-  {% now "U" as timestamp %}
-  <link rel="stylesheet" href="{% static 'css/style.css' %}?v={{ timestamp }}">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-</head>
+{% block title %}Weather App — Your Modern Weather Companion{% endblock %}
+{% block description %}Get accurate weather forecasts and current conditions for any city worldwide{% endblock %}
 
-<body>
-  <a href="#main" class="skip-link">Skip to content</a>
-  <div class="container">
-    <header class="header">
-      <h1>Django Weather App</h1>
-      <p>Your beautiful weather companion</p>
-    </header>
+{% block header %}
+<h1>Django Weather App</h1>
+<p>Your beautiful weather companion</p>
+{% endblock %}
 
-    <main class="main-content" id="main">
-      {% if error_message %}
-      <div class="error-message" role="alert">
-        <span class="error-message-text">{{ error_message }}</span>
-        <button type="button" class="error-close" aria-label="Dismiss message">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      {% endif %}
+{% block content %}
+{% if error_message %}
+<div class="error-message" role="alert">
+  <span class="error-message-text">{{ error_message }}</span>
+  <button type="button" class="error-close" aria-label="Dismiss message">
+    <span aria-hidden="true">&times;</span>
+  </button>
+</div>
+{% endif %}
 
-      <form method="GET" action="{% url 'index' %}" class="search-form">
-        <div class="search-box">
-          <label for="city" class="sr-only">City name</label>
-          <input
-            type="text"
-            id="city"
-            name="city"
-            class="search-bar"
-            placeholder="Enter city name (e.g., Helsinki, London)"
-            required
-            maxlength="100"
-            autocomplete="address-level2"
-            value="{{ city|default_if_none:'' }}"
-          >
-        </div>
-
-        <fieldset class="radio-group">
-          <legend>Choose what you'd like to see:</legend>
-
-          <label class="radio-option">
-            <input type="radio" id="current_weather" name="option" value="weather" checked>
-            <span>
-              <strong>Current Weather</strong><br>
-              <small>Real-time conditions and detailed info</small>
-            </span>
-          </label>
-
-          <label class="radio-option">
-            <input type="radio" id="forecast" name="option" value="forecast">
-            <span>
-              <strong>3-Day Forecast</strong><br>
-              <small>Hourly predictions for the next 3 days</small>
-            </span>
-          </label>
-        </fieldset>
-
-        <button type="submit" class="button">
-          Get Weather
-        </button>
-      </form>
-    </main>
-
-    {% include "partials/footer.html" %}
+<form method="GET" action="{% url 'index' %}" class="search-form">
+  <div class="search-box">
+    <label for="city" class="sr-only">City name</label>
+    <input
+      type="text"
+      id="city"
+      name="city"
+      class="search-bar"
+      placeholder="Enter city name (e.g., Helsinki, London)"
+      required
+      maxlength="100"
+      autocomplete="address-level2"
+      value="{{ city|default_if_none:'' }}"
+    >
   </div>
 
-  <script>
-    const radioOptions = document.querySelectorAll('.radio-option');
-    const radioInputs = document.querySelectorAll('input[type="radio"]');
+  <fieldset class="radio-group">
+    <legend>Choose what you'd like to see:</legend>
 
-    radioInputs.forEach(input => {
-      input.addEventListener('change', function () {
-        radioOptions.forEach(option => option.classList.remove('checked'));
-        if (this.checked) {
-          this.closest('.radio-option').classList.add('checked');
-        }
-      });
+    <label class="radio-option">
+      <input type="radio" name="option" value="weather" checked>
+      <span>
+        <strong>Current Weather</strong><br>
+        <small>Real-time conditions and detailed info</small>
+      </span>
+    </label>
+
+    <label class="radio-option">
+      <input type="radio" name="option" value="forecast">
+      <span>
+        <strong>3-Day Forecast</strong><br>
+        <small>Hourly predictions for the next 3 days</small>
+      </span>
+    </label>
+  </fieldset>
+
+  <button type="submit" class="button">
+    Get Weather
+  </button>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const radioOptions = document.querySelectorAll('.radio-option');
+  const radioInputs = document.querySelectorAll('input[type="radio"]');
+
+  radioInputs.forEach(input => {
+    input.addEventListener('change', function () {
+      radioOptions.forEach(option => option.classList.remove('checked'));
+      if (this.checked) {
+        this.closest('.radio-option').classList.add('checked');
+      }
     });
+  });
 
-    document.querySelector('input[type="radio"]:checked')
-      ?.closest('.radio-option')
-      ?.classList.add('checked');
+  document.querySelector('input[type="radio"]:checked')
+    ?.closest('.radio-option')
+    ?.classList.add('checked');
 
-    document.querySelector('.error-close')?.addEventListener('click', function () {
-      this.closest('.error-message')?.remove();
-    });
-  </script>
-</body>
-
-</html>
+  document.querySelector('.error-close')?.addEventListener('click', function () {
+    this.closest('.error-message')?.remove();
+  });
+</script>
+{% endblock %}
