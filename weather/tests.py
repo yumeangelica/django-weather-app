@@ -3,6 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+import requests
 from django.core.cache import cache
 from django.test import SimpleTestCase, override_settings
 
@@ -10,7 +11,7 @@ from weather import views
 from weather.utils import geo
 from weather.utils.get_weather_forecast import get_weather_forecast
 from weather.utils.get_weather_with_uv import get_weather_with_uv
-from weather.utils.openweather import geocode_city
+from weather.utils.openweather import fetch_openweathermap_json, geocode_city
 from weather.utils.uv import estimate_uv_index
 
 TEST_STORAGES = {
@@ -152,6 +153,30 @@ class WeatherViewTests(SimpleTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'city=New%20York&option=weather')
 
+    @override_settings(OPENWEATHERMAP_API_KEY='test-key')
+    def test_current_weather_view_renders_detected_city(self):
+        with patch('weather.views.geo.index', return_value='Helsinki'), \
+                patch('weather.views.get_weather_with_uv', return_value=view_weather_context()):
+            response = self.client.get('/weather/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Weather in Helsinki')
+
+    @override_settings(OPENWEATHERMAP_API_KEY='test-key')
+    def test_current_weather_view_returns_404_when_fetch_fails(self):
+        with patch('weather.views.geo.index', return_value='Helsinki'), \
+                patch('weather.views.get_weather_with_uv', return_value=None):
+            response = self.client.get('/weather/')
+
+        self.assertEqual(response.status_code, 404)
+        self.assertContains(response, 'could not be retrieved', status_code=404)
+
+    def test_unknown_url_renders_custom_404(self):
+        response = self.client.get('/no-such-page/')
+
+        self.assertEqual(response.status_code, 404)
+        self.assertContains(response, 'Page not found.', status_code=404)
+
 
 class WeatherUtilityTests(SimpleTestCase):
     def setUp(self):
@@ -204,6 +229,20 @@ class WeatherUtilityTests(SimpleTestCase):
 
         self.assertIsNone(geocode_city('bad-key', 'Helsinki'))
 
+    @patch('weather.utils.openweather.requests.get', side_effect=requests.exceptions.Timeout)
+    def test_fetch_returns_none_on_timeout(self, requests_get):
+        self.assertIsNone(fetch_openweathermap_json('https://example.test/data', {}))
+
+    @patch('weather.utils.openweather.requests.get', side_effect=requests.exceptions.ConnectionError)
+    def test_fetch_returns_none_on_request_exception(self, requests_get):
+        self.assertIsNone(fetch_openweathermap_json('https://example.test/data', {}))
+
+    @patch('weather.utils.openweather.requests.get')
+    def test_fetch_returns_none_on_invalid_json(self, requests_get):
+        requests_get.return_value = FakeResponse(json_error=True)
+
+        self.assertIsNone(fetch_openweathermap_json('https://example.test/data', {}))
+
     @override_settings(UV_PEAK_VALUE=8.0)
     @patch('weather.utils.uv.get_altitude', return_value=30)
     def test_uv_estimate_scales_with_solar_altitude(self, get_altitude):
@@ -223,7 +262,7 @@ class WeatherUtilityTests(SimpleTestCase):
     def test_geoip_missing_database_returns_none(self):
         geo._geoip.cache_clear()
         with TemporaryDirectory() as temp_dir:
-            with patch.object(geo.settings, 'GEOIP_PATH', Path(temp_dir)):
+            with override_settings(GEOIP_PATH=Path(temp_dir)):
                 self.assertIsNone(geo.get_city_by_ip('8.8.8.8'))
         geo._geoip.cache_clear()
 
