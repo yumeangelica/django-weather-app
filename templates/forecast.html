@@ -1,130 +1,111 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>3-Day Forecast for {{ city|capfirst }} — Weather App</title>
-  <meta name="description" content="3-day hourly weather forecast for {{ city|capfirst }}">
-  {% load static %}
-  {% now "U" as timestamp %}
-  <link rel="stylesheet" href="{% static 'css/style.css' %}?v={{ timestamp }}">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-</head>
+{% block title %}3-Day Forecast for {{ city|capfirst }} — Weather App{% endblock %}
+{% block description %}3-day hourly weather forecast for {{ city|capfirst }}{% endblock %}
 
-<body>
-  <a href="#main" class="skip-link">Skip to content</a>
-  <div class="container">
-    <header class="header">
-      <h1>3-Day Forecast</h1>
-      <p>{{ city|capfirst }}</p>
-    </header>
+{% block header %}
+<h1>3-Day Forecast</h1>
+<p>{{ city|capfirst }}</p>
+{% endblock %}
 
-    <main class="main-content" id="main">
-      <nav class="nav-container nav-center">
-        <a href="/" class="button"><span aria-hidden="true">←</span> Back to Search</a>
-        <a href="/?city={{ city|urlencode }}&option=weather" class="button">Current Weather</a>
-      </nav>
+{% block content %}
+<nav class="nav-container nav-center">
+  <a href="/" class="button"><span aria-hidden="true">←</span> Back to Search</a>
+  <a href="/?city={{ city|urlencode }}&option=weather" class="button">Current Weather</a>
+</nav>
 
-      <div class="forecast-container">
-        <!-- Desktop Table -->
-        <div class="forecast-table-wrapper">
-          <table class="forecast-table">
-            <caption class="sr-only">3-day hourly forecast for {{ city|capfirst }}</caption>
-            <thead>
-              <tr>
-                <th class="sticky-left"><span class="sr-only">Metric</span></th>
-                {% for date, day_data in forecast.items %}
-                <th class="forecast-column-header" scope="colgroup" colspan="{{ day_data.forecasts|length }}">
-                  {{ day_data.formatted_date }}
-                </th>
-                {% endfor %}
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row" class="sticky-left">Time</th>
-                {% for day_data in forecast.values %}
-                {% for forecast in day_data.forecasts %}
-                <td class="forecast-column-cell">{{ forecast.hour }}</td>
-                {% endfor %}
-                {% endfor %}
-              </tr>
-              <tr>
-                <th scope="row" class="sticky-left">Temperature</th>
-                {% for day_data in forecast.values %}
-                {% for forecast in day_data.forecasts %}
-                <td class="forecast-column-cell">{{ forecast.temperature }}°C</td>
-                {% endfor %}
-                {% endfor %}
-              </tr>
-              <tr>
-                <th scope="row" class="sticky-left">Weather</th>
-                {% for day_data in forecast.values %}
-                {% for forecast in day_data.forecasts %}
-                <td class="forecast-column-cell">{{ forecast.description }}</td>
-                {% endfor %}
-                {% endfor %}
-              </tr>
-              <tr>
-                <th scope="row" class="sticky-left">Humidity</th>
-                {% for day_data in forecast.values %}
-                {% for forecast in day_data.forecasts %}
-                <td class="forecast-column-cell">{{ forecast.humidity }}%</td>
-                {% endfor %}
-                {% endfor %}
-              </tr>
-              <tr>
-                <th scope="row" class="sticky-left">Wind Speed</th>
-                {% for day_data in forecast.values %}
-                {% for forecast in day_data.forecasts %}
-                <td class="forecast-column-cell">{{ forecast.wind_speed }} m/s</td>
-                {% endfor %}
-                {% endfor %}
-              </tr>
-              <tr>
-                <th scope="row" class="sticky-left">UV Index</th>
-                {% for day_data in forecast.values %}
-                {% for forecast in day_data.forecasts %}
-                <td class="forecast-column-cell">{{ forecast.uv_index|default:"N/A" }}</td>
-                {% endfor %}
-                {% endfor %}
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Mobile Cards -->
-        <div class="forecast-cards">
+<div class="forecast-container">
+  <!-- Desktop Table -->
+  <div class="forecast-table-wrapper">
+    <table class="forecast-table">
+      <caption class="sr-only">3-day hourly forecast for {{ city|capfirst }}</caption>
+      <thead>
+        <tr>
+          <th class="sticky-left"><span class="sr-only">Metric</span></th>
           {% for date, day_data in forecast.items %}
-          <div class="forecast-day-card">
-            <div class="forecast-day-header">
-              <div class="forecast-day-title">{{ day_data.formatted_date }}</div>
-            </div>
-            <div class="forecast-hours">
-              {% for forecast in day_data.forecasts %}
-              <div class="forecast-hour-card">
-                <div class="forecast-hour-time">{{ forecast.hour }}</div>
-                <div class="forecast-hour-temp">{{ forecast.temperature }}°</div>
-                <div class="forecast-hour-desc">{{ forecast.description }}</div>
-                <div class="forecast-hour-meta">
-                  {{ forecast.humidity }}% · {{ forecast.wind_speed }} m/s
-                </div>
-                <div class="forecast-hour-meta">
-                  UV {{ forecast.uv_index|default:"N/A" }}
-                </div>
-              </div>
-              {% endfor %}
-            </div>
-          </div>
+          <th class="forecast-column-header" scope="colgroup" colspan="{{ day_data.forecasts|length }}">
+            {{ day_data.formatted_date }}
+          </th>
           {% endfor %}
-        </div>
-      </div>
-    </main>
-
-    {% include "partials/footer.html" %}
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row" class="sticky-left">Time</th>
+          {% for day_data in forecast.values %}
+          {% for forecast in day_data.forecasts %}
+          <td class="forecast-column-cell">{{ forecast.hour }}</td>
+          {% endfor %}
+          {% endfor %}
+        </tr>
+        <tr>
+          <th scope="row" class="sticky-left">Temperature</th>
+          {% for day_data in forecast.values %}
+          {% for forecast in day_data.forecasts %}
+          <td class="forecast-column-cell">{{ forecast.temperature }}°C</td>
+          {% endfor %}
+          {% endfor %}
+        </tr>
+        <tr>
+          <th scope="row" class="sticky-left">Weather</th>
+          {% for day_data in forecast.values %}
+          {% for forecast in day_data.forecasts %}
+          <td class="forecast-column-cell">{{ forecast.description }}</td>
+          {% endfor %}
+          {% endfor %}
+        </tr>
+        <tr>
+          <th scope="row" class="sticky-left">Humidity</th>
+          {% for day_data in forecast.values %}
+          {% for forecast in day_data.forecasts %}
+          <td class="forecast-column-cell">{{ forecast.humidity }}%</td>
+          {% endfor %}
+          {% endfor %}
+        </tr>
+        <tr>
+          <th scope="row" class="sticky-left">Wind Speed</th>
+          {% for day_data in forecast.values %}
+          {% for forecast in day_data.forecasts %}
+          <td class="forecast-column-cell">{{ forecast.wind_speed }} m/s</td>
+          {% endfor %}
+          {% endfor %}
+        </tr>
+        <tr>
+          <th scope="row" class="sticky-left">UV Index</th>
+          {% for day_data in forecast.values %}
+          {% for forecast in day_data.forecasts %}
+          <td class="forecast-column-cell">{{ forecast.uv_index|default:"N/A" }}</td>
+          {% endfor %}
+          {% endfor %}
+        </tr>
+      </tbody>
+    </table>
   </div>
-</body>
 
-</html>
+  <!-- Mobile Cards -->
+  <div class="forecast-cards">
+    {% for date, day_data in forecast.items %}
+    <div class="forecast-day-card">
+      <div class="forecast-day-header">
+        <div class="forecast-day-title">{{ day_data.formatted_date }}</div>
+      </div>
+      <div class="forecast-hours">
+        {% for forecast in day_data.forecasts %}
+        <div class="forecast-hour-card">
+          <div class="forecast-hour-time">{{ forecast.hour }}</div>
+          <div class="forecast-hour-temp">{{ forecast.temperature }}°</div>
+          <div class="forecast-hour-desc">{{ forecast.description }}</div>
+          <div class="forecast-hour-meta">
+            {{ forecast.humidity }}% · {{ forecast.wind_speed }} m/s
+          </div>
+          <div class="forecast-hour-meta">
+            UV {{ forecast.uv_index|default:"N/A" }}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

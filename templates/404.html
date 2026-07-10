@@ -1,38 +1,21 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>404 — Page Not Found</title>
-  <meta name="description" content="Page not found">
-  {% load static %}
-  {% now "U" as timestamp %}
-  <link rel="stylesheet" href="{% static 'css/style.css' %}?v={{ timestamp }}">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-</head>
+{% block title %}404 — Page Not Found{% endblock %}
+{% block description %}Page not found{% endblock %}
 
-<body>
-  <a href="#main" class="skip-link">Skip to content</a>
-  <div class="container">
-    <header class="header">
-      <h1>404 — Not Found</h1>
-      <p>The page you're looking for doesn't exist</p>
-    </header>
+{% block header %}
+<h1>404 — Not Found</h1>
+<p>The page you're looking for doesn't exist</p>
+{% endblock %}
 
-    <main class="main-content error-page" id="main">
-      {% if error_message %}
-      <p class="error-page-message">
-        {{ error_message }}
-      </p>
-      {% endif %}
+{% block main_classes %} error-page{% endblock %}
 
-      <a href="/" class="button"><span aria-hidden="true">←</span> Back to Home</a>
-    </main>
+{% block content %}
+{% if error_message %}
+<p class="error-page-message">
+  {{ error_message }}
+</p>
+{% endif %}
 
-    {% include "partials/footer.html" %}
-  </div>
-</body>
-
-</html>
+<a href="/" class="button"><span aria-hidden="true">←</span> Back to Home</a>
+{% endblock %}
