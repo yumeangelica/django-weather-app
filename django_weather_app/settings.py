@@ -70,12 +70,17 @@ if not SECRET_KEY:
 ALLOWED_HOSTS = get_csv_env('ALLOWED_HOSTS', 'localhost,127.0.0.1')
 CSRF_TRUSTED_ORIGINS = get_csv_env('CSRF_TRUSTED_ORIGINS')
 
+# These default to off so the local docker-compose stack (nginx, plain HTTP,
+# DEBUG=False) keeps working; production MUST enable them via environment
+# variables (the Azure deploy workflow sets all of them).
 SECURE_SSL_REDIRECT = get_bool_env('SECURE_SSL_REDIRECT', False)
 SESSION_COOKIE_SECURE = get_bool_env('SESSION_COOKIE_SECURE', False)
 CSRF_COOKIE_SECURE = get_bool_env('CSRF_COOKIE_SECURE', False)
 SECURE_HSTS_SECONDS = get_int_env('SECURE_HSTS_SECONDS', 0)
 SECURE_HSTS_INCLUDE_SUBDOMAINS = get_bool_env('SECURE_HSTS_INCLUDE_SUBDOMAINS', False)
 SECURE_HSTS_PRELOAD = get_bool_env('SECURE_HSTS_PRELOAD', False)
+# Safe only because the app always runs behind a trusted proxy that sets this
+# header (local nginx / Azure Container Apps); never expose the app directly.
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 OPENWEATHERMAP_API_KEY = os.getenv('OPENWEATHERMAP_API_KEY', '').strip()
@@ -136,6 +141,10 @@ DATABASES = {
     }
 }
 
+# LocMemCache is per-process: with gunicorn --workers 3 each worker keeps its
+# own weather/forecast cache, so upstream API calls can triple (still bounded
+# by the 10/60 min TTLs — acceptable at this scale). Switch to DatabaseCache
+# (no new dependency, run createcachetable) or Redis if API quotas become an issue.
 CACHES = {
     'default': {
         'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
